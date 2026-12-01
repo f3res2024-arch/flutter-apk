@@ -37,5 +37,6 @@ protected:
 
 private:
     float UpdateAccumulator = 0.0f;
+    FVector HomeLocation = FVector::ZeroVector;
     FVector CalculateTacticalTarget() const;
 };
