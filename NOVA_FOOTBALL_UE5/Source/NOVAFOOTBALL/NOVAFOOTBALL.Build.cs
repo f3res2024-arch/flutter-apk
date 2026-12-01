@@ -8,7 +8,8 @@ public class NOVAFOOTBALL : ModuleRules
         PublicDependencyModuleNames.AddRange(new string[]
         {
             "Core", "CoreUObject", "Engine", "InputCore",
-            "EnhancedInput", "PhysicsCore", "UMG"
+            "EnhancedInput", "PhysicsCore", "UMG",
+            "AIModule", "NavigationSystem"
         });
     }
 }
