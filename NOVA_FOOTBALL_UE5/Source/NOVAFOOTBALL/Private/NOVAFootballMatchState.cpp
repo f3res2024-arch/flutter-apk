@@ -26,7 +26,7 @@ void ANOVAFootballMatchState::AddGoal(bool bHomeTeam)
 void ANOVAFootballMatchState::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
-    if (!bMatchRunning) return;
+    if (!HasAuthority() || !bMatchRunning) return;
     MatchElapsedSeconds = FMath::Min(MatchDurationSeconds, MatchElapsedSeconds + DeltaSeconds);
     if (MatchElapsedSeconds >= MatchDurationSeconds) bMatchRunning = false;
 }
