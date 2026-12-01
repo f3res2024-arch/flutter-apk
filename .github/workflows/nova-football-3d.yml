@@ -27,7 +27,7 @@ jobs:
         run: |
           mkdir -p app/src/main/assets app/src/main/java/com/novafootball/game
           unzip -o NOVA_FOOTBALL_3D_Prototype/NOVA_FOOTBALL_3D_Prototype.zip -d extracted
-          cp extracted/index.html app/src/main/assets/index.html
+          cp extracted/nova_football_3d/index.html app/src/main/assets/index.html
           cat > settings.gradle <<'EOF'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
@@ -70,7 +70,6 @@ jobs:
           package com.novafootball.game;
           import android.app.Activity;
           import android.os.Bundle;
-          import android.view.View;
           import android.view.Window;
           import android.view.WindowManager;
           import android.webkit.WebChromeClient;
