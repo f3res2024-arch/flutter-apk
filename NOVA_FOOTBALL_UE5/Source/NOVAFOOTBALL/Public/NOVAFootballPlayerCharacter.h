@@ -11,6 +11,13 @@ class NOVAFOOTBALL_API ANOVAFootballPlayerCharacter : public ACharacter
 
 public:
     ANOVAFootballPlayerCharacter();
+    virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Football|Camera")
+    TObjectPtr<class USpringArmComponent> CameraBoom;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Football|Camera")
+    TObjectPtr<class UCameraComponent> FollowCamera;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Football|Movement")
     float SprintSpeed = 850.0f;
@@ -23,4 +30,9 @@ public:
 
     UFUNCTION(BlueprintCallable, Category="Football|Ball")
     void KickBall(class ANOVAFootballBall* Ball, const FVector& Direction, float Power);
+
+private:
+    void MoveForward(float Value);
+    void MoveRight(float Value);
+    void KickPressed();
 };
