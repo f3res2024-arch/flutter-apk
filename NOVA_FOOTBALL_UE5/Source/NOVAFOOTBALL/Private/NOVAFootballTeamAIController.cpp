@@ -11,6 +11,7 @@ void ANOVAFootballTeamAIController::OnPossess(APawn* InPawn)
 {
     Super::OnPossess(InPawn);
     UpdateAccumulator = UpdateInterval;
+    if (InPawn) HomeLocation = InPawn->GetActorLocation();
 }
 
 void ANOVAFootballTeamAIController::SetTeamStyle(ENOVATeamStyle NewStyle)
@@ -44,7 +45,7 @@ FVector ANOVAFootballTeamAIController::CalculateTacticalTarget() const
     }
 
     // The team's tactical origin is the controller's initial pawn position.
-    return Controlled->GetActorLocation() + Offset;
+    return HomeLocation + Offset;
 }
 
 void ANOVAFootballTeamAIController::Tick(float DeltaSeconds)
