@@ -1,0 +1,9 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.7",
+  "Category": "Games",
+  "Description": "NOVA FOOTBALL - 3D football simulation for Android",
+  "Modules": [
+    { "Name": "NOVAFOOTBALL", "Type": "Runtime", "LoadingPhase": "Default" }
+  ]
+}
