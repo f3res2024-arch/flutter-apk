@@ -14,16 +14,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Prepare release ZIP
+      - name: Prepare prototype files
         run: |
           mkdir -p dist
           unzip -q NOVA_FOOTBALL_3D_Prototype/NOVA_FOOTBALL_3D_Prototype.zip -d dist
-          cd dist
-          zip -qr ../NOVA-FOOTBALL-3D-Prototype.zip nova_football_3d
       - name: Upload downloadable prototype
         uses: actions/upload-artifact@v4
         with:
           name: NOVA-FOOTBALL-3D-Prototype
-          path: NOVA-FOOTBALL-3D-Prototype.zip
+          path: dist/nova_football_3d/
           if-no-files-found: error
           retention-days: 30
