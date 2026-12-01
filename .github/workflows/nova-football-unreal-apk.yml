@@ -1,0 +1,85 @@
+name: NOVA FOOTBALL — Unreal Engine Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android-apk:
+    # Unreal Engine is not installed on GitHub-hosted runners.
+    # Register a Windows self-hosted runner with these labels and UE 5.7 + Android SDK/NDK.
+    runs-on: [self-hosted, Windows, X64, unreal-engine-5.7, android-sdk]
+
+    timeout-minutes: 360
+
+    env:
+      PROJECT_FILE: NOVA_FOOTBALL_UE5/NOVA_FOOTBALL_UE5.uproject
+      PROJECT_NAME: NOVA_FOOTBALL_UE5
+      OUTPUT_DIR: ${{ github.workspace }}\\artifacts\\NOVA_FOOTBALL_Android
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Validate Unreal and Android build environment
+        shell: pwsh
+        run: |
+          if (-not $env:UE_ROOT) {
+            throw "UE_ROOT is not configured on this self-hosted runner. Set it to the Unreal Engine 5.7 installation folder."
+          }
+          $uat = Join-Path $env:UE_ROOT "Engine\Build\BatchFiles\RunUAT.bat"
+          if (-not (Test-Path $uat)) {
+            throw "RunUAT.bat not found at $uat. Install Unreal Engine 5.7 on this runner."
+          }
+          if (-not $env:ANDROID_HOME -and -not $env:ANDROID_SDK_ROOT) {
+            throw "ANDROID_HOME or ANDROID_SDK_ROOT is missing on the runner."
+          }
+          if (-not $env:JAVA_HOME) {
+            throw "JAVA_HOME is missing on the runner. Configure the JDK version supported by this Unreal Engine installation."
+          }
+          if (-not (Test-Path $env:PROJECT_FILE)) {
+            throw "Unreal project file not found: $env:PROJECT_FILE"
+          }
+          New-Item -ItemType Directory -Force -Path $env:OUTPUT_DIR | Out-Null
+          Write-Host "Unreal Engine: $env:UE_ROOT"
+          Write-Host "Android SDK: $($env:ANDROID_HOME ?? $env:ANDROID_SDK_ROOT)"
+          Write-Host "Project: $env:PROJECT_FILE"
+
+      - name: Build, cook, package and archive Android APK
+        shell: pwsh
+        run: |
+          $uat = Join-Path $env:UE_ROOT "Engine\Build\BatchFiles\RunUAT.bat"
+          & $uat BuildCookRun `
+            "-project=$env:GITHUB_WORKSPACE\$env:PROJECT_FILE" `
+            -noP4 `
+            -platform=Android `
+            -clientconfig=Development `
+            -build `
+            -cook `
+            -stage `
+            -pak `
+            -archive `
+            "-archivedirectory=$env:OUTPUT_DIR" `
+            -utf8output
+          if ($LASTEXITCODE -ne 0) {
+            throw "Unreal BuildCookRun failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Verify APK exists
+        shell: pwsh
+        run: |
+          $apks = Get-ChildItem -Path $env:OUTPUT_DIR -Filter *.apk -Recurse -File
+          if (-not $apks -or $apks.Count -eq 0) {
+            throw "Build finished without producing an APK. No artifact will be published."
+          }
+          $apks | ForEach-Object { Write-Host "$($_.FullName) — $($_.Length) bytes" }
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-FOOTBALL-Android-APK
+          path: artifacts/NOVA_FOOTBALL_Android/**/*.apk
+          if-no-files-found: error
+          retention-days: 30
